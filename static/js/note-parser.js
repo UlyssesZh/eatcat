@@ -1,7 +1,7 @@
 /**
  * 键型解析器 - 解析键型设置字符串并生成音符序列
  * 支持：多压(a+b)、大键(a~b)、有限随机键(!(a,b)/@(a,b)/#(a,b))、
- *       随机化((概率,配置))、多key适配(:;|)、a~z映射到10~25轨
+ *       随机化((概率,配置))、多key适配(:;|)、a~z映射到10~35轨、循环符(/)
  * 不合规键型纠正功能
  * 版本: fix20240731 - 概率预处理器（字符串级展开）+ 全角修正 + @有限随机键修复 + 跨轮+连接
  *
@@ -33,6 +33,7 @@ class NoteParser {
         this._inRepeat = false;
         this._pendingConfigs = [];
         this._avoidTracks = null;
+        this._inTrailingMerge = false;
         // 概率预处理器状态
         this._rawConfig = '';
         this._expanded = false;
@@ -48,6 +49,7 @@ class NoteParser {
         // 概率展开
         this.config = NoteParser.expandAllProbabilities(config, 0);
         this._expanded = true;
+        this._applyLoopMarker();
         this.position = 0;
         this.lastTrack = -1;
         this.lastRowTracks = [];
@@ -59,18 +61,6 @@ class NoteParser {
         this._inRepeat = false;
         this._bigKeyProtection = {};
         this._pendingConfigs = [];
-
-        var repeatStart = this.config.indexOf('𝄆');
-        var repeatEnd = this.config.indexOf('𝄇');
-        if (repeatStart !== -1 && repeatEnd !== -1 && repeatEnd > repeatStart) {
-            this._loopStartPos = repeatStart + 1;
-            this._loopEndPos = repeatEnd;
-            this._isLooping = true;
-        } else if (repeatEnd !== -1) {
-            this._loopStartPos = 0;
-            this._loopEndPos = repeatEnd;
-            this._isLooping = true;
-        }
 
         var rows = [];
         var maxIterations = 5000;
@@ -102,6 +92,7 @@ class NoteParser {
             this._crossRowProcessed = false;
             this.config = NoteParser.expandAllProbabilities(this.config, 0);
             this._expanded = true;
+            this._applyLoopMarker();
         }
 
         // 跨轮 + 循环连接（+12 → 首轮[1]，后续[2+1]）
@@ -154,8 +145,8 @@ class NoteParser {
         }
         if (row === null || (row.length === 0)) {
             while (this.position < this.config.length &&
-                   (this.config[this.position] === '𝄆' || this.config[this.position] === '𝄇' ||
-                    this.config[this.position] === ':' || this.config[this.position] === ';' || this.config[this.position] === '|')) {
+                   (this.config[this.position] === '/' || this.config[this.position] === ':' ||
+                    this.config[this.position] === ';' || this.config[this.position] === '|')) {
                 this.position++;
             }
             if (this.position < this.config.length) {
@@ -178,6 +169,21 @@ class NoteParser {
             return row;
         }
         return [{ track: this.randomTrack() }];
+    }
+
+    /** 循环符 /：/ 前的内容只出现一次，/ 后的内容循环播放（如 12/34 → 12343434…）
+     *  须在概率展开后调用，避免展开导致的字符串长度变化使循环起点错位 */
+    _applyLoopMarker() {
+        var slashIdx = this.config.indexOf('/');
+        if (slashIdx !== -1) {
+            this._loopStartPos = slashIdx + 1;
+            this._loopEndPos = this.config.length;
+            this._isLooping = true;
+        } else {
+            this._loopStartPos = -1;
+            this._loopEndPos = -1;
+            this._isLooping = false;
+        }
     }
 
     /** 跨轮 + 模式：当前位置是否是循环起点（新一轮开始） */
@@ -251,13 +257,14 @@ class NoteParser {
             return null;
         }
         if (ch >= 'a' && ch <= 'z') {
-            var t = 9 + (ch.charCodeAt(0) - 96);
+            // a=第10轨(索引9) ... z=第35轨(索引34)
+            var t = 8 + (ch.charCodeAt(0) - 96);
             if (t < this.keyCount) return t;
             return null;
         }
         if (ch >= 'A' && ch <= 'Z') {
             var lower = ch.toLowerCase();
-            var t = 9 + (lower.charCodeAt(0) - 96);
+            var t = 8 + (lower.charCodeAt(0) - 96);
             if (t < this.keyCount) return t;
             return null;
         }
@@ -266,6 +273,9 @@ class NoteParser {
 
     parseRow() {
         var row = [];
+        // 行尾连接符跟踪：+ / ~ 若悬在行尾（其后是分隔符或行结束），
+        // 则应与下一轮/下一循环段的第一个音符合并（如 3+/12+ → 3+1, 2+1, 2+1…）
+        var trailingConn = null;
         var usedTracksInRow = new Set();
         // 继承外层传递的避免轨道集合（用于有限随机键避免当前行）
         if (this._avoidTracks) {
@@ -280,21 +290,7 @@ class NoteParser {
 
         while (this.position < this.config.length) {
             var ch = this.config[this.position];
-            if (ch === '𝄆') {
-                this._loopStartPos = this.position + 1;
-                this._inRepeat = true;
-                this.position++;
-                continue;
-            }
-            if (ch === '𝄇') {
-                if (this._loopStartPos >= 0) {
-                    this.position = this._loopStartPos;
-                    continue;
-                }
-                this.position++;
-                continue;
-            }
-            if (ch === ':' || ch === ';' || ch === '|') {
+            if (ch === ':' || ch === ';' || ch === '|' || ch === '/') {
                 this.position++;
                 continue;
             }
@@ -303,9 +299,9 @@ class NoteParser {
 
         while (this.position < this.config.length) {
             var ch = this.config[this.position];
-            if (ch === '𝄇' || ch === '𝄆') break;
-            if (ch === '+') { this.position++; continue; }
-            if (ch === ':' || ch === ';' || ch === '|') break;
+            if (ch === '+') { this.position++; trailingConn = '+'; continue; }
+            if (ch === '~') { this.position++; trailingConn = '~'; continue; }
+            if (ch === ':' || ch === ';' || ch === '|' || ch === '/') break;
 
             // # 有限随机键 #(a,b)
             if (ch === '#' && this.position + 1 < this.config.length && this.config[this.position + 1] === '(') {
@@ -327,6 +323,7 @@ class NoteParser {
                         row.push(lrNote);
                         usedTracksInRow.add(lrNote.track);
                     }
+                    trailingConn = null;
                 }
                 if (this.position >= this.config.length) break;
                 var nch = this.config[this.position];
@@ -381,6 +378,7 @@ class NoteParser {
                         usedTracksInRow.add(t);
                     }
                 }
+                trailingConn = null;
                 if (this.position >= this.config.length) break;
                 var nch = this.config[this.position];
                 if (nch === '+' || nch === '~') continue;
@@ -409,6 +407,7 @@ class NoteParser {
                 note = this.parseNote();
             }
 
+            var bigKeyTrailing = null;
             if (note) {
                 if (note.isMulti && note.notes) {
                     for (var mi = 0; mi < note.notes.length; mi++) {
@@ -445,6 +444,9 @@ class NoteParser {
                             note.isBigKey = true;
                             note.bigKeyTracks = bigKeyTracks;
                             note.track = bigKeyTracks[0];
+                        } else {
+                            // ~ 后没有可合并的音符 → 行尾悬空 ~
+                            bigKeyTrailing = '~';
                         }
                         var keyDup = false;
                         for (var bi = 0; bi < bigKeyTracks.length; bi++) {
@@ -468,6 +470,8 @@ class NoteParser {
             } else {
                 break;
             }
+            // 本轮消费了音符 → 清除行内连接符标记（大键悬空 ~ 除外）
+            trailingConn = bigKeyTrailing || null;
 
             if (this.position >= this.config.length) break;
             ch = this.config[this.position];
@@ -476,6 +480,44 @@ class NoteParser {
                 continue;
             }
             break;
+        }
+        // 行尾连接符：跨轮/跨循环段合并（如 3+/12+ → 3+1, 2+1, 2+1…；~ 同理）
+        if (trailingConn && row.length > 0 && !this._inTrailingMerge) {
+            var conn = trailingConn;
+            var lastTrackT = row[row.length - 1].track;
+            this._inTrailingMerge = true;
+            try {
+                // 前进到下一轮/下一循环段的开头
+                while (this.position < this.config.length &&
+                       (this.config[this.position] === '/' || this.config[this.position] === ':' ||
+                        this.config[this.position] === ';' || this.config[this.position] === '|')) {
+                    this.position++;
+                }
+                if (this.position >= this.config.length) {
+                    if (this._isLooping && this._loopStartPos >= 0) this.position = this._loopStartPos;
+                    else this.position = 0;
+                }
+                var nextRow = this.parseRow();
+                if (nextRow && nextRow.length > 0) {
+                    var firstN = nextRow[0];
+                    if (conn === '~') {
+                        if (firstN.track === lastTrackT) {
+                            row = [this.createNote(lastTrackT)];
+                        } else {
+                            var merged = this.createNote(lastTrackT);
+                            merged.isBigKey = true;
+                            merged.bigKeyTracks = [lastTrackT, firstN.track];
+                            nextRow[0] = merged;
+                            row = nextRow;
+                        }
+                    } else {
+                        if (firstN.track !== lastTrackT) nextRow.unshift(this.createNote(lastTrackT));
+                        row = nextRow;
+                    }
+                }
+            } finally {
+                this._inTrailingMerge = false;
+            }
         }
         return row;
     }
@@ -543,14 +585,14 @@ class NoteParser {
         }
         if (ch >= 'a' && ch <= 'z') {
             this.position++;
-            var track = 9 + (ch.charCodeAt(0) - 96);
+            var track = 8 + (ch.charCodeAt(0) - 96);
             if (track < this.keyCount) return this.createNote(track);
             return null;
         }
         if (ch >= 'A' && ch <= 'Z') {
             this.position++;
             var lower = ch.toLowerCase();
-            var track = 9 + (lower.charCodeAt(0) - 96);
+            var track = 8 + (lower.charCodeAt(0) - 96);
             if (track < this.keyCount) return this.createNote(track);
             return null;
         }
@@ -591,6 +633,9 @@ class NoteParser {
             }
             if (ch === '-') { isNegative = true; this.position++; continue; }
             if (ch >= '0' && ch <= '9') { numStr += ch; this.position++; continue; }
+            // 字母 a~z 表示第10~35轨（仅对 !/@/无前缀 的绝对轨道选择生效，# 模式仍按数字偏移处理）
+            if (mode !== '#' && ch >= 'a' && ch <= 'z') { rawOptions.push(9 + (ch.charCodeAt(0) - 96)); this.position++; continue; }
+            if (mode !== '#' && ch >= 'A' && ch <= 'Z') { rawOptions.push(9 + (ch.toLowerCase().charCodeAt(0) - 96)); this.position++; continue; }
             this.position++;
         }
         if (numStr) {
@@ -959,8 +1004,7 @@ class PatternValidator {
             if ((ch >= '0' && ch <= '9') || ch === '!' || ch === '@' || ch === '#' || ch === '&' ||
                 ch === '+' || ch === '-' || ch === '%' || ch === '*' ||
                 ch === '~' || ch === '(' || ch === ')' || ch === ',' ||
-                ch === ':' || ch === ';' || ch === '|' ||
-                ch === '𝄇' || ch === '𝄆' ||
+                ch === ':' || ch === ';' || ch === '|' || ch === '/' ||
                 (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') ||
                 ch === '，' || ch === '！' || ch === '.' || ch === ' ') result += ch;
         }

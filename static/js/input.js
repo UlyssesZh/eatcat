@@ -51,11 +51,10 @@ class Input {
         while (filtered[0] === '~') filtered = filtered.substring(1);
         while (filtered[filtered.length-1] === '~') filtered = filtered.substring(0, filtered.length-1);
 
-        // 遍历字符，按~规则分配轨道
+        // 遍历字符，按~规则分配轨道（空格也是可绑定的按键，如 9k:asdf jkl; 中空格为第5轨）
         while (i < filtered.length && trackIndex < keyCount) {
             var ch = filtered[i];
             if (ch === '~') { i++; continue; } // 连续~~跳过
-            if (ch === ' ') { i++; continue; } // 空格不占用轨道
 
             // 当前字符加入当前轨道
             if (!usedKeys[ch]) {

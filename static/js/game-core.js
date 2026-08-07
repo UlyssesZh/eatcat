@@ -131,6 +131,37 @@ class Game {
             Game.gameLayerBG.style.height = window.innerHeight + 'px';
     }
 
+    /** 多色主题：将轨道色块固定在屏幕上（不随音符滚动）；
+     *  浅色/深色主题仍使用整块底色 */
+    static setTrackBackground() {
+        var bg = document.getElementById('GameLayerBG');
+        if (!bg) return;
+        var k = Game.keyCount || 4;
+        var theme = Game.themeColor || 'light';
+        if (theme === 'light') { bg.style.background = '#fff'; return; }
+        if (theme === 'dark') { bg.style.background = '#303030'; return; }
+        function tc(trackIdx) {
+            switch (theme) {
+                case 'pinstripe': return (trackIdx % 2 === 0) ? '#A2B7D5' : '#C8BFE7';
+                case 'splitR': return (trackIdx < Math.floor(k / 2)) ? '#99D9EA' : '#FFD2E1';
+                case 'splitL': return (trackIdx <= Math.floor((k - 1) / 2)) ? '#99D9EA' : '#FFD2E1';
+            }
+            return '#ffffff';
+        }
+        var start = Game.blockOffset || 0;
+        var size = Game.blockSize || (bg.offsetWidth / k);
+        var end = start + size * k;
+        var stops = [];
+        for (var t = 0; t < k; t++) {
+            var s = start + t * size;
+            stops.push(tc(t) + ' ' + s + 'px', tc(t) + ' ' + (s + size) + 'px');
+        }
+        var leftColor = tc(0), rightColor = tc(k - 1);
+        // 轨道外区域与相邻轨道颜色一致
+        bg.style.background = 'linear-gradient(to right, ' + leftColor + ' 0%, ' + leftColor + ' ' + start + 'px, ' +
+            stops.join(', ') + ', ' + rightColor + ' ' + end + 'px, ' + rightColor + ' 100%)';
+    }
+
     static initNoteParser() {
         var config = Game.notePattern;
         if (typeof PatternValidator !== 'undefined' &&
@@ -142,9 +173,7 @@ class Game {
             Game.noteParser.config = config;
             Game.noteParser.position = 0;
             Game.noteParser.lastTrack = Game._lastGeneratedTrack >= 0 ? Game._lastGeneratedTrack : -1;
-            var rs = config.indexOf('𝄆'), re = config.indexOf('𝄇');
-            if (rs !== -1 && re !== -1 && re > rs) { Game.noteParser._loopStartPos = rs + 1; Game.noteParser._loopEndPos = re; Game.noteParser._isLooping = true; }
-            else if (re !== -1) { Game.noteParser._loopStartPos = 0; Game.noteParser._loopEndPos = re; Game.noteParser._isLooping = true; }
+            // 循环符 / 由 NoteParser 在概率展开后自动识别
         } catch(e) { Game.noteParser = null; }
         Game._currentRowHitTracks = {};
         Game._rowMetaCache = {};
@@ -350,7 +379,7 @@ class Game {
         var cpsVal = 0;
         if (recent > 1 && first > 0) { var span = (now - first) / 1000; if (span > 0) cpsVal = (recent - 1) / span; }
         else if (recent === 1) cpsVal = 1;
-        var n = el.querySelector('.cps-number'); if (n) n.textContent = cpsVal.toFixed(2) + '*s⁻¹';
+        var n = el.querySelector('.cps-number'); if (n) n.textContent = cpsVal.toFixed(2) + ' CPS';
         var b = el.querySelector('.cps-bar-inner'); if (b) b.style.width = Math.min(100, (cpsVal / 20) * 100) + '%';
         var h = el.querySelector('.cps-hits'); if (h) h.textContent = Game.gameKeyHits + '/' + Game.gameRowHits;
     }
@@ -715,6 +744,8 @@ class Game {
 
     static refreshGameLayer(box, loop, yOffset) {
         if (!box || !box.children) return;
+        // 多色主题：轨道色块固定在背景层
+        Game.setTrackBackground();
         // 层重建时清理行缓存（旧的 rowId → DOM 映射已失效）
         Game._rowCellMapCache = {};
         Game._rowBBListRangeCache = {};
@@ -726,9 +757,9 @@ class Game {
         function _trackBg(trackIdx) {
             switch (theme) {
                 case 'dark': return '#303030';
-                case 'pinstripe': return (trackIdx % 2 === 0) ? '#A2B7D5' : '#C8BFE7';
-                case 'splitR': return (trackIdx < Math.floor(k / 2)) ? '#99D9EA' : '#FFD2E1';
-                case 'splitL': return (trackIdx <= Math.floor((k - 1) / 2)) ? '#99D9EA' : '#FFD2E1';
+                case 'pinstripe':
+                case 'splitR':
+                case 'splitL': return 'transparent'; // 轨道颜色由固定的背景层提供
                 default: return '#ffffff';
             }
         }
@@ -778,7 +809,8 @@ class Game {
                         var rb = box.children[bgi], rsb = rb.style;
                         rsb.backgroundImage = 'url(' + Game.url + ')';
                         rsb.backgroundSize = 'cover';
-                        rsb.filter = 'brightness(0.5) sepia(1) hue-rotate(' + hue + 'deg) saturate(5)';
+                        // 大键染色：略微降低饱和、提高亮度
+                        rsb.filter = 'brightness(0.7) sepia(1) hue-rotate(' + hue + 'deg) saturate(3)';
                         rb.className += ' t' + (Math.floor(Math.random() * 1000) % (k + 1) + 1);
                         rb.notEmpty = true;
                         Game.gameBBList.push({ cell: bkCell, id: rb.id, rowNotes: rowNotes, rowId: rowId });

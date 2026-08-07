@@ -41,7 +41,7 @@ class Storage {
                     Storage._cache[key] = val;
                     return val;
                 }
-            } catch(e) {}
+            } catch(e) { console.error(e); }
         }
         return null;
     }
@@ -143,7 +143,7 @@ class Storage {
             hideComment: false, soundEnabled: true, verticalJudge: true,
             gameMode: 'normal', centerWidth: 100, practiceMode: false,
             themeColor: 'light', keyMappingByKey: {},
-            keybindQ: 'q', keybindR: 'r', keybindF: 'f'
+            keybindQ: 'q', keybindR: 'r', keybindF: 'f', keybindM: ''
         };
         var saved = Storage.get(Storage.KEYS.SETTINGS);
         if (saved) for (var k in saved) defaults[k] = saved[k];

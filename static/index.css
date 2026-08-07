@@ -232,7 +232,7 @@ body {
 	font-weight: bold;
 	color: #251c1c;
 	text-align: center;
-	overflow: hidden;
+	overflow: auto;
 }
 
 .share-icon {
@@ -565,5 +565,22 @@ body {
 @media (max-width: 640px) {
 	.pattern-select {
 		width: 150px;
+	}
+}
+
+/* 横屏/矮窗口：结算画面按窗口比例优化排版，避免按钮和信息超出屏幕 */
+@media (max-height: 500px) {
+	#GameScoreLayer {
+		padding-top: 0.5em;
+		font-size: 1.2em;
+		overflow-y: auto;
+	}
+	#GameScoreLayer > div {
+		margin-top: 10px !important;
+		padding: 2% 3% !important;
+	}
+	#GameScoreLayer .btn {
+		font-size: 0.85em !important;
+		padding: 4px 12px !important;
 	}
 }

@@ -165,9 +165,11 @@ function saveSettings() {
     _close = document.getElementById('close').checked;
     _fsj = true;
 
-    let kbQ = document.getElementById('keybindQ').value.trim().toLowerCase() || 'q';
-    let kbR = document.getElementById('keybindR').value.trim().toLowerCase() || 'r';
-    let kbF = document.getElementById('keybindF').value.trim().toLowerCase() || 'f';
+    // 允许留空 = 不绑定该功能键
+    let kbQ = document.getElementById('keybindQ').value.trim().toLowerCase();
+    let kbR = document.getElementById('keybindR').value.trim().toLowerCase();
+    let kbF = document.getElementById('keybindF').value.trim().toLowerCase();
+    let kbM = document.getElementById('keybindM').value.trim().toLowerCase();
 
     let tsmp = parseInt(document.getElementById('k').value);
     if (isNaN(tsmp) || tsmp < 1) tsmp = 4;
@@ -224,6 +226,7 @@ function saveSettings() {
         settings.keybindQ = kbQ;
         settings.keybindR = kbR;
         settings.keybindF = kbF;
+        settings.keybindM = kbM;
         Storage.saveSettings(settings);
     }
 
@@ -332,11 +335,13 @@ function initSetting() {
         
         // 恢复功能键位设置到输入框
         var qEl = document.getElementById('keybindQ');
-        if (qEl) qEl.value = settings.keybindQ || 'q';
+        if (qEl) qEl.value = (typeof settings.keybindQ === 'string') ? settings.keybindQ : 'q';
         var rEl = document.getElementById('keybindR');
-        if (rEl) rEl.value = settings.keybindR || 'r';
+        if (rEl) rEl.value = (typeof settings.keybindR === 'string') ? settings.keybindR : 'r';
         var fEl = document.getElementById('keybindF');
-        if (fEl) fEl.value = settings.keybindF || 'f';
+        if (fEl) fEl.value = (typeof settings.keybindF === 'string') ? settings.keybindF : 'f';
+        var mEl = document.getElementById('keybindM');
+        if (mEl) mEl.value = (typeof settings.keybindM === 'string') ? settings.keybindM : '';
     }
     
     // 刷新键型选择框，确保当前键数下只显示匹配的预设（修复 6k 显示 4k 专属选项）
@@ -475,9 +480,15 @@ function init() {
         
         // 从输入框获取当前功能键位设置（优先使用输入框值，回退到默认）
         var settings = (window.Storage) ? Storage.loadSettings() : {};
-        var bindQ = (document.getElementById('keybindQ') ? document.getElementById('keybindQ').value.trim().toLowerCase() : '') || settings.keybindQ || 'q';
-        var bindR = (document.getElementById('keybindR') ? document.getElementById('keybindR').value.trim().toLowerCase() : '') || settings.keybindR || 'r';
-        var bindF = (document.getElementById('keybindF') ? document.getElementById('keybindF').value.trim().toLowerCase() : '') || settings.keybindF || 'f';
+        var bindQEl = document.getElementById('keybindQ');
+        var bindREl = document.getElementById('keybindR');
+        var bindFEl = document.getElementById('keybindF');
+        var bindMEl = document.getElementById('keybindM');
+        // 以输入框当前值为准（留空 = 不绑定），输入框不存在时才回退到已保存/默认设置
+        var bindQ = bindQEl ? bindQEl.value.trim().toLowerCase() : (typeof settings.keybindQ === 'string' ? settings.keybindQ : 'q');
+        var bindR = bindREl ? bindREl.value.trim().toLowerCase() : (typeof settings.keybindR === 'string' ? settings.keybindR : 'r');
+        var bindF = bindFEl ? bindFEl.value.trim().toLowerCase() : (typeof settings.keybindF === 'string' ? settings.keybindF : 'f');
+        var bindM = bindMEl ? bindMEl.value.trim().toLowerCase() : (typeof settings.keybindM === 'string' ? settings.keybindM : '');
         
         // 辅助函数：检查键是否匹配（支持~连接语法，如 q~Q 表示 q 或 Q）
         function matchesBind(targetKey, bindStr) {
@@ -547,11 +558,23 @@ function init() {
         }
         
         if (!isplaying()) return;
+        // 模拟左键：用设定键位模拟一次鼠标左键点击（以当前鼠标位置判定音符）
+        if (matchesBind(key, bindM)) {
+            if (typeof Game !== 'undefined' && Game.handleTap) {
+                Game.handleTap({ clientX: (typeof Game._lastMouseClientX === 'number' ? Game._lastMouseClientX : window.innerWidth / 2) });
+            }
+            return;
+        }
         // 使用用户设置的键位映射
         if (typeof Input !== 'undefined' && Input.keyMapping && Input.keyMapping[key] !== undefined) {
             e.preventDefault();
             Game.handleKeyClick(Input.keyMapping[key] + 1);
         }
+    });
+
+    // 记录鼠标位置，供"模拟左键"功能键使用
+    document.addEventListener('mousemove', function(e) {
+        if (typeof Game !== 'undefined') Game._lastMouseClientX = e.clientX;
     });
 
     window.addEventListener('resize', refreshSize, false);

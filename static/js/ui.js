@@ -28,24 +28,31 @@ class UI {
             if (show) h += '<option value="' + pp.pattern + '">' + pname + '</option>';
         }
         
-        // 通用
-        h += '<option value="@">乱</option>';
-        h += '<option value="!">纯随机</option>';
-        h += '<option value="@#">双纵</option>';
-        h += '<option value="@##">三纵</option>';
-        h += '<option value="2k:1+2;3k:1+2+3;4k:1+2+3+4;5k:1+2+3+4+5;6k:1+2+3+4+5+6;7k:1+2+3+4+5+6+7;8k:1+2+3+4+5+6+7+8;9k:1+2+3+4+5+6+7+8+9;10k:1+2+3+4+5+6+7+8+9+a">全押</option>';
-        h += '<option value="!(0.25,+!)(0.25,~!)">全配置</option>';
-        if (k >= 3) {
+        // 预设键型
+        if (k === 1) {
+            h += '<option value="1">纵连</option>';
+        }
+        if (k >= 2) {
+            h += '<option value="@">乱</option>';
+            h += '<option value="!">纯随机</option>';
+            h += '<option value="@#">双纵</option>';
+            h += '<option value="@##">三纵</option>';
+        }
+        if (k === 2) {
+            h += '<option value="1+2">双压</option>';
+            h += '<option value="1+2(0.4,1,0.4,2,0.2,1+2)">强弱交替</option>';
+        }
+        if (k >= 3 && k <= 10) {
             h += '<option value="3k:1232;4k:123432;5k:12345432;6k:1234565432;7k:123456765432;8k:12345678765432;9k:1234567898765432;10k:123456789a98765432">回旋楼梯</option>';
             h += '<option value="3k:123;4k:1234;5k:12345;6k:123456;7k:1234567;8k:12345678;9k:123456789;10k:123456789a">顺轮</option>';
             h += '<option value="3k:321;4k:4321;5k:54321;6k:654321;7k:7654321;8k:87654321;9k:987654321;10k:a987654321">逆轮</option>';
-            h += '<option value="!+!">双乱</option>';
-            h += '<option value="!+!(0.7,+!(0.2,+!))">大叠</option>';
-            h += '<option value="!(0.6,+!(0.1,+!))">小叠</option>';
-            h += '<option value="!(0.25,~!)">大小键</option>';
-            h += '<option value="!~!">全大键</option>';
+            h += '<option value="3k:1+2+3;4k:1+2+3+4;5k:1+2+3+4+5;6k:1+2+3+4+5+6;7k:1+2+3+4+5+6+7;8k:1+2+3+4+5+6+7+8;9k:1+2+3+4+5+6+7+8+9;10k:1+2+3+4+5+6+7+8+9+a">全押</option>';
+            h += '<option value="3k:(0.5,1+3,0.5,2);4k:(0.5,1+4,0.5,2+3);5k:(0.333,1+5,0.333,2+4,0.334,3);6k:(0.333,1+6,0.333,2+5,0.334,3+4);7k:(0.25,1+7,0.25,2+6,0.25,3+5,0.25,4);8k:(0.25,1+8,0.25,2+7,0.25,3+6,0.25,4+5);9k:(0.2,1+9,0.2,2+8,0.2,3+7,0.2,4+6,0.2,5);10k:(0.2,1+a,0.2,2+9,0.2,3+8,0.2,4+7,0.2,5+6)">轴对称</option>'
         }
-        if (k >= 4 && k % 2 === 0) {
+        if (k >= 3) {
+            h += '<option value="!+@">双乱</option>';
+        }
+        if (k >= 4 && k % 2 === 0 && k<=10) {
             h += '<option value="4k:1+23+4;6k:1+2+34+5+6;8k:1+2+3+45+6+7+8;10k:1+2+3+4+56+7+8+9+a">对拍</option>';
             h += '<option value="4k:!(1,2)!(3,4);6k:!(1,2,3)!(4,5,6);8k:!(1,2,3,4)!(5,6,7,8);10k:!(1,2,3,4,5)!(6,7,8,9,a);">双手随机交互</option>';
             h += '<option value="4k:1243;6k:123654;8k:12348765;10k:12345a9876;">内轮</option>';
@@ -55,9 +62,49 @@ class UI {
             h += '<option value="1+42+3">对切</option>';
             h += '<option value="@(0.2,1~2)(0.2,3~4)">双轨大键</option>';
             h += '<option value="(0.9,4(0.3,+@(2,1))(0.9,3(0.3,+@(2,1))(0.9,4(0.3,+@(2,1))(0.9,3(0.3,+@(2,1))(0.9,4(0.3,+@(2,1))(0.9,3(0.3,+@(2,1))(0.9,4(0.3,+@(2,1))(0.9,3(0.3,+@(2,1))(0.9,4(0.3,+@(2,1))(0.9,3(0.3,+@(2,1))(0.9,4(0.3,+@(2,1))(0.9,3(0.3,+@(2,1))(0.9,4(0.3,+@(2,1))(0.9,3(0.3,+@(2,1))(0.9,4(0.3,+@(2,1))(0.9,3(0.3,+@(2,1))(0.9,4(0.3,+@(2,1))(0.9,3(0.3,+@(2,1))(0.9,4(0.3,+@(2,1))(0.9,3(0.3,+@(2,1))))))))))))))))))))))(0.9,1(0.3,+@(3,4))(0.9,2(0.3,+@(3,4))(0.9,1(0.3,+@(3,4))(0.9,2(0.3,+@(3,4))(0.9,1(0.3,+@(3,4))(0.9,2(0.3,+@(3,4))(0.9,1(0.3,+@(3,4))(0.9,2(0.3,+@(3,4))(0.9,1(0.3,+@(3,4))(0.9,2(0.3,+@(3,4))(0.9,1(0.3,+@(3,4))(0.9,2(0.3,+@(3,4))(0.9,1(0.3,+@(3,4))(0.9,2(0.3,+@(3,4))(0.9,1(0.3,+@(3,4))(0.9,2(0.3,+@(3,4))(0.9,1(0.3,+@(3,4))(0.9,2(0.3,+@(3,4))(0.9,1(0.3,+@(3,4))(0.9,2(0.3,+@(3,4))))))))))))))))))))))">随机切</option>';
+            h += '<option value="!+!(0.7,+!(0.2,+!))">大叠</option>';
+            h += '<option value="!(0.7,+!(0.2,+!))">小叠</option>';
+        }
+        if (k === 8) {
+            h+= '<option value="(0.25,1234,0.25,234,0.25,34,0.25,4)(0.25,5,0.25,65,0.25,765,0.25,8765)">不定长内轮</option>';
+        }
+        if (k >= 8 && k<=10) {
+            h += '<option value="4~5~6/#(-1,1)">大键弯纵</option>';
+            h += '<option value="8k:(0.167,1~2~3,0.167,2~3~4,0.167,3~4~5,0.167,4~5~6,0.167,5~6~7,0.167,6~7~8);9k:(0.143,1~2~3,0.143,2~3~4,0.143,3~4~5,0.143,4~5~6,0.143,5~6~7,0.143,6~7~8,0.143,7~8~9);10k:(0.125,1~2~3,0.125,2~3~4,0.125,3~4~5,0.125,4~5~6,0.125,5~6~7,0.125,6~7~8,0.125,7~8~9,0.125,8~9~a)">大键乱</option>';
+            h += '<option value="8k:(0.333,1~2~3,0.333,2~3~4,0.334,3~4~5)(0.334,4~5~6,0.333,5~6~7,0.333,6~7~8);9k:(0.25,1~2~3,0.25,2~3~4,0.25,3~4~5,0.25,4~5~6)(0.25,4~5~6,0.25,5~6~7,0.25,6~7~8,0.25,7~8~9);10k:(0.25,1~2~3,0.25,2~3~4,0.25,3~4~5,0.25,4~5~6)(0.25,5~6~7,0.25,6~7~8,0.25,7~8~9,0.25,8~9~a)">大键交互</option>'
         }
         sel.innerHTML = h;
-        sel.value = '!';
+        // 恢复当前选择（例如用户刚改为"自定义"时刷新不应重置为"纯随机"）
+        var restored = false;
+        if (currentValue) {
+            for (var oi = 0; oi < sel.options.length; oi++) {
+                if (sel.options[oi].value === currentValue) {
+                    sel.value = currentValue;
+                    restored = true;
+                    break;
+                }
+            }
+        }
+        if (!restored) {
+            // 尝试匹配当前生效的键型（提取各预设中对应键数的纯配置）
+            var activePattern = '';
+            try { activePattern = Game.notePattern || ''; } catch(e) {}
+            var matched = false;
+            if (activePattern && typeof PatternValidator !== 'undefined') {
+                for (var oj = 0; oj < sel.options.length; oj++) {
+                    var ov = sel.options[oj].value;
+                    if (ov === '__custom__') continue;
+                    try {
+                        if (PatternValidator.getKeyConfig(ov, k) === activePattern) {
+                            sel.value = ov;
+                            matched = true;
+                            break;
+                        }
+                    } catch(e) {}
+                }
+            }
+            if (!matched) sel.value = '__custom__';
+        }
     }
 
     static onPatternSelectChange() {
@@ -91,7 +138,7 @@ class UI {
     static showRules() {
         var o = document.getElementById('rulesLayer');
         if (!o) return;
-        o.innerHTML = '<div class="rules-content"><h2 style="color:#fff;text-align:center;">规则介绍</h2><div class="rules-text"><p>这是一款类似别踩白块的游戏，兼容键盘输入和点击输入。</p><h3>键型设置</h3><p>音符的生成由键型设置决定：</p><ul><li><b>数字/字母</b>：轨道序号，数字可表示1~9，字母可表示10~35</li><li><b>!</b>：随机轨道（允许纵连）</li><li><b>@</b>：与上一行不同的随机轨道</li><li><b>#</b>：与上一行相同的轨道</li><li><b>+</b>：多压连接符</li><li><b>~</b>：大键连接符</li></ul><h3>多压 a+b</h3><p>例如 <code>1+23+4</code>：第一行1、2轨双压；第二行3、4轨双压。</p><h3>大键 a~b</h3><p>与多压类似，但只需按任意一轨即可判定，由染色按键表示。</p><h3>有限随机键 !(a,b(,c)) / @(a,b(,c)) / #(a(,b))</h3><p><code>!(1,2)</code>：表示在1、2轨中任选一个。</p><p><code>@(1,2,3)</code>：表示在1、2、3轨中任选一个，且不与上一行相同。</p><p><code>@!(1,-1)</code>：表示第一行随机，第二行是第一行按键序号+1或-1的按键。</p><h3>随机化 (概率,配置(,概率2,配置2))</h3><p><code>(0.8,@)1</code>：每轮循环有0.8的概率出现@1，0.2的概率只出现1。</p><h3>游戏模式</h3><ul><li><b>普通</b>：按错即结束</li><li><b>保护</b>：按错暂停，可通过按下正确键位以继续</li></ul></div><button type="button" class="btn btn-secondary btn-lg" onclick="UI.hideRules()">关闭</button></div>';
+        o.innerHTML = '<div class="rules-content"><h2 style="color:#fff;text-align:center;">规则介绍</h2><div class="rules-text"><p>这是一款类似别踩白块的游戏，兼容键盘输入和点击输入。</p><h3>键型设置</h3><p>音符的生成由键型设置决定：</p><ul><li><b>数字/字母</b>：轨道序号，数字可表示1~9，字母可表示10~35</li><li><b>!</b>：随机轨道（允许纵连）</li><li><b>@</b>：与上一行不同的随机轨道</li><li><b>#</b>：与上一行相同的轨道</li><li><b>+</b>：多压连接符</li><li><b>~</b>：大键连接符</li><li><b>/</b>：循环符，/ 前的内容只出现一次，/ 后的内容重复</li></ul><h3>多压 a+b</h3><p>例如 <code>1+23+4</code>：第一行1、2轨双压；第二行3、4轨双压。</p><h3>大键 a~b</h3><p>与多压类似，但只需按任意一轨即可判定，由染色按键表示。</p><h3>有限随机键 !(a,b(,c)) / @(a,b(,c)) / #(a(,b))</h3><p><code>!(1,2)</code>：表示在1、2轨中任选一个。</p><p><code>@(1,2,3)</code>：表示在1、2、3轨中任选一个，且不与上一行相同。</p><p><code>@!(1,-1)</code>：表示第一行随机，第二行是第一行按键序号+1或-1的按键。</p><h3>随机化 (概率,配置(,概率2,配置2))</h3><p><code>(0.8,@)1</code>：每轮循环有0.8的概率出现@1，0.2的概率只出现1。</p><h3>游戏模式</h3><ul><li><b>普通</b>：按错即结束</li><li><b>保护</b>：按错暂停，可通过按下正确键位以继续</li></ul></div><button type="button" class="btn btn-secondary btn-lg" onclick="UI.hideRules()">关闭</button></div>';
         o.style.display = 'block';
     }
     static hideRules() {
@@ -153,13 +200,11 @@ class UI {
         var html = '<div class="about-content">';
         html += '<h2 style="color:#fff;text-align:center;">关于</h2>';
         html += '<div style="text-align:center;margin-top:20px;">';
-        html += '<h4 style="color:#aaa;text-align:center;">EatCat-Master1</h4>';
+        html += '<h4 style="color:#aaa;text-align:center;">EatCat-Master</h4>';
         html += '<p><a href="https://github.com/UlyssesZha/eatcat" target="_blank" style="color:#4fc3f7;">源代码(改版后)</a></p>';
         html += '<p><a href="https://github.com/arcxingye/EatKano" target="_blank" style="color:#4fc3f7;">源代码(原版)</a></p>';
-        html += '<p><a href="https://space.bilibili.com/470549205" target="_blank" style="color:#4fc3f7;">作者的B站主页</a></p>';
-        html += '<h4 style="color:#aaa;text-align:center;">EatCat-Master2</h4>';
-        html += '<p><a href="https://github.com/tzh654321/eatcat-master2" target="_blank" style="color:#4fc3f7;">源代码</a></p>';
-        html += '<p><a href="https://space.bilibili.com/394102487" target="_blank" style="color:#4fc3f7;">作者的B站主页</a></p>';
+        html += '<p><a href="https://space.bilibili.com/470549205" target="_blank" style="color:#4fc3f7;">Atopos酱的B站主页</a></p>';
+        html += '<p><a href="https://space.bilibili.com/394102487" target="_blank" style="color:#4fc3f7;">tzh654321的B站主页</a></p>';
         html += '<br><button type="button" class="btn btn-secondary btn-lg" onclick="UI.hideAbout()">关闭</button>';
         html += '</div></div>';
         o.innerHTML = html;
@@ -189,10 +234,11 @@ class UI {
         var tcEl = document.getElementById('themeColor'); if(tcEl) tcEl.value = s.themeColor || (s.darkMode ? 'dark' : 'light');
         var ws = document.getElementById('widthSlider'); if(ws) ws.value = Game.centerWidth || 100;
         var wv = document.getElementById('widthValue'); if(wv) wv.textContent = (Game.centerWidth || 100) + '%';
-        // 恢复功能键位设置输入框
-        var qEl = document.getElementById('keybindQ'); if(qEl) qEl.value = s.keybindQ || 'q';
-        var rEl = document.getElementById('keybindR'); if(rEl) rEl.value = s.keybindR || 'r';
-        var fEl = document.getElementById('keybindF'); if(fEl) fEl.value = s.keybindF || 'f';
+        // 恢复功能键位设置输入框（留空 = 不绑定，仅从未保存过时才用默认值）
+        var qEl = document.getElementById('keybindQ'); if(qEl) qEl.value = (typeof s.keybindQ === 'string') ? s.keybindQ : 'q';
+        var rEl = document.getElementById('keybindR'); if(rEl) rEl.value = (typeof s.keybindR === 'string') ? s.keybindR : 'r';
+        var fEl = document.getElementById('keybindF'); if(fEl) fEl.value = (typeof s.keybindF === 'string') ? s.keybindF : 'f';
+        var mEl = document.getElementById('keybindM'); if(mEl) mEl.value = (typeof s.keybindM === 'string') ? s.keybindM : '';
         document.getElementById('btn_group').style.display = 'none';
         document.getElementById('btn_group2').style.display = 'none';
         document.getElementById('tt').style.display = 'none';
@@ -237,16 +283,15 @@ class UI {
             }
         }
 
-        // 设置背景层颜色（浅色/深色整块；条纹与分离区域用渐变处理两侧空白区）
-        if (theme === 'light' || theme === 'dark') {
-            bg.style.background = isDark ? '#303030' : '#fff';
+        // 设置背景层颜色（多色主题的轨道色带固定不滚动，由 Game.setTrackBackground 统一处理）
+        if (typeof Game !== 'undefined' && Game.setTrackBackground) {
+            Game.setTrackBackground();
         } else {
-            var leftColor = trackColor(0);
-            var rightColor = trackColor(k - 1);
-            bg.style.background = 'linear-gradient(to right, ' + leftColor + ' 0%, ' + leftColor + ' ' + (Game.blockOffset) + 'px, ' + trackColor(Math.floor(k/2)) + ' ' + (Game.blockOffset) + 'px, ' + trackColor(Math.floor(k/2)) + ' ' + (Game.blockOffset + Game.blockSize * k) + 'px, ' + rightColor + ' ' + (Game.blockOffset + Game.blockSize * k) + 'px, ' + rightColor + ' 100%)';
+            bg.style.background = isDark ? '#303030' : '#fff';
         }
 
         // 更新所有块的颜色与网格线
+        var isMultiColor = (theme === 'pinstripe' || theme === 'splitR' || theme === 'splitL');
         var allBlocks = document.querySelectorAll('.block');
         for (var i = 0; i < allBlocks.length; i++) {
             var blk = allBlocks[i];
@@ -254,7 +299,7 @@ class UI {
             if (!isNaN(track)) {
                 var tc = trackColor(track);
                 // 有音符的块不要覆盖背景图区域
-                if (blk.style.backgroundImage === 'none' || !blk.style.backgroundImage) {
+                if (!isMultiColor && (blk.style.backgroundImage === 'none' || !blk.style.backgroundImage)) {
                     blk.style.backgroundColor = tc;
                 }
             }

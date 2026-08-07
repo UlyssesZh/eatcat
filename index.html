@@ -51,7 +51,7 @@
     <!-- CPS 实时显示（右上角） -->
     <div id="cpsDisplay" class="cps-container">
         <div class="cps-bar-bg"><div class="cps-bar-inner" style="width:0%;"></div></div>
-        <span class="cps-number">0.00*s⁻¹</span>
+        <span class="cps-number">0.00 CPS</span>
         <br>
         <span class="cps-hits">0/0</span>
     </div>
@@ -183,23 +183,6 @@
                             <option value="splitL">分离区域L</option>
                         </select>
                     </div>
-                    <br>
-                    <h3 style="font-size:1.0em; color:#fff; line-height:1.3em;">
-                        功能键位设置
-                    </h3>
-                    <div style="color:#aaa;font-size:0.8em;">暂停/退出：</div>
-                    <div class="input-group mb-3">
-                        <input type="text" id="keybindQ" class="inputtxt" maxlength=10 value="q">
-                    </div>
-                    <div style="color:#aaa;font-size:0.8em;">重玩：</div>
-                    <div class="input-group mb-3">
-                        <input type="text" id="keybindR" class="inputtxt" maxlength=10 value="r">
-                    </div>
-                    <div style="color:#aaa;font-size:0.8em;">结算时重玩：</div>
-                    <div class="input-group mb-3">
-                        <input type="text" id="keybindF" class="inputtxt" maxlength=10 value="f">
-                    </div>
-                    <br>
                     <h3 style="font-size:1.0em; color:#fff; line-height:1.3em;">
                         自定义按键显示的图片（可以是动图哦~）
                     </h3>
@@ -217,6 +200,32 @@
                     <button type="button" class="btn btn-secondary btn-lg" onclick="lstpage(2);">上一页</button>
                     <button type="button" class="btn btn-secondary btn-lg"
                         onclick="show_btn(2);saveSettings();">完成</button>
+                    <button type="button" class="btn btn-secondary btn-lg" onclick="nxtpage(2);">下一页</button>
+                </div>
+                <div id="setting3" style="display: none;">
+                    <h3 style="font-size:1.0em; color:#fff; line-height:1.3em;">
+                        功能键位设置（留空 = 不绑定）
+                    </h3>
+                    <div style="color:#aaa;font-size:0.8em;">暂停/退出：</div>
+                    <div class="input-group mb-3">
+                        <input type="text" id="keybindQ" class="inputtxt" maxlength=10 value="q">
+                    </div>
+                    <div style="color:#aaa;font-size:0.8em;">重玩：</div>
+                    <div class="input-group mb-3">
+                        <input type="text" id="keybindR" class="inputtxt" maxlength=10 value="r">
+                    </div>
+                    <div style="color:#aaa;font-size:0.8em;">结算时重玩：</div>
+                    <div class="input-group mb-3">
+                        <input type="text" id="keybindF" class="inputtxt" maxlength=10 value="f">
+                    </div>
+                    <div style="color:#aaa;font-size:0.8em;">模拟左键（游玩时该键位可代替鼠标左键判定音符）：</div>
+                    <div class="input-group mb-3">
+                        <input type="text" id="keybindM" class="inputtxt" maxlength=10 value="">
+                    </div>
+                    <br>
+                    <button type="button" class="btn btn-secondary btn-lg" onclick="lstpage(3);">上一页</button>
+                    <button type="button" class="btn btn-secondary btn-lg"
+                        onclick="show_btn(3);saveSettings();">完成</button>
                 </div>
             </div>
         </div>
