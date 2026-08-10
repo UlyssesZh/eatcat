@@ -2,6 +2,7 @@ body {
 	font-family: "Helvetica Neue", Helvetica, STHeiTi, sans-serif;
 	margin: 0;
 	padding: 0;
+	position: relative;
 }
 
 .loading {
@@ -92,7 +93,7 @@ body {
 	background-color: rgba(0, 0, 0, .8);
 	text-align: center;
 	font-weight: bold;
-	overflow: hidden;
+	overflow-y: auto;
 }
 
 .welcome-bg {
@@ -117,7 +118,15 @@ body {
 	overflow: hidden;
 }
 
+/* 计时器文字 - 等宽字体，两位小数 */
+.timer-text {
+	font-family: 'Courier New', Courier, monospace;
+	font-weight: bold;
+	letter-spacing: 2px;
+}
+
 #GameLayerBG {
+	position: absolute;
 	top: 0;
 	left: 0;
 	right: 0;
@@ -162,42 +171,53 @@ body {
 }
 
 @-ms-keyframes flash {
-	0% {
-		opacity: 1;
-	}
-
-	50% {
-		opacity: 0;
-	}
-
-	100% {
-		opacity: 1;
-	}
+	0% { opacity: 1; }
+	50% { opacity: 0; }
+	100% { opacity: 1; }
 }
 
 @-webkit-keyframes flash {
-	0% {
-		opacity: 1;
-	}
-
-	50% {
-		opacity: 0;
-	}
-
-	100% {
-		opacity: 1;
-	}
+	0% { opacity: 1; }
+	50% { opacity: 0; }
+	100% { opacity: 1; }
 }
 
 .flash {
-	-webkit-animation: flash .2s 3;
-	animation: flash .2s 3;
+	-webkit-animation: flash .3s 5;
+	animation: flash .3s 5;
 }
 
 .bad {
 	background-color: rgb(211, 91, 91);
 	-webkit-animation: flash .2s 3;
 	animation: flash .2s 3;
+}
+
+@-webkit-keyframes redPulse {
+	0%, 100% { box-shadow: inset 0 0 0 10000px rgba(211, 91, 91, 0.5); }
+	50% { box-shadow: inset 0 0 0 10000px rgba(211, 91, 91, 0); }
+}
+@keyframes redPulse {
+	0%, 100% { box-shadow: inset 0 0 0 10000px rgba(211, 91, 91, 0.5); }
+	50% { box-shadow: inset 0 0 0 10000px rgba(211, 91, 91, 0); }
+}
+.red-flash {
+	-webkit-animation: redPulse .5s 3;
+	animation: redPulse .5s 3;
+}
+
+/* 倒计时结束闪烁 */
+@-webkit-keyframes timerFlash {
+	0%, 100% { opacity: 1; }
+	50% { opacity: 0.1; }
+}
+@keyframes timerFlash {
+	0%, 100% { opacity: 1; }
+	50% { opacity: 0.1; }
+}
+.timer-flash {
+	-webkit-animation: timerFlash 0.5s infinite;
+	animation: timerFlash 0.5s infinite;
 }
 
 * {
@@ -212,7 +232,7 @@ body {
 	font-weight: bold;
 	color: #251c1c;
 	text-align: center;
-	overflow: hidden;
+	overflow: auto;
 }
 
 .share-icon {
@@ -235,8 +255,32 @@ body {
 	transition: all linear 0.30s;
 }
 
+/* CD进度条 */
+.cd-bar-container {
+	width: 200px;
+	margin: 0 auto 15px auto;
+	height: 8px;
+}
+.cd-bar-bg {
+	width: 100%;
+	height: 100%;
+	background: rgba(0,0,0,0.3);
+	border-radius: 4px;
+	overflow: hidden;
+}
+.cd-bar-inner {
+	height: 100%;
+	background: #4fc3f7;
+	border-radius: 4px;
+}
+
 .btn:active {
 	opacity: 0.2;
+}
+
+.btn-sm {
+	padding: 5px 15px;
+	font-size: 13px;
 }
 
 .inputtxt {
@@ -252,12 +296,6 @@ body {
 
 #landscape {
 	display: none;
-}
-
-#gameBody {
-	position: relative;
-	width: 640px;
-	margin: 0 auto;
 }
 
 #share-wx {
@@ -276,12 +314,273 @@ body {
 }
 
 .u-file-btn {         
-    height:18px;          
-    color:#FFF;
+    height: 18px;          
+    color: #FFF;
 }
 
 .u-file-btn input {         
     cursor: pointer; 
     text-align: right;
-    z-index:10;          
+    z-index: 10;          
+}
+
+/* 键型选择框 */
+.pattern-select-row {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	margin-bottom: 10px;
+	flex-wrap: wrap;
+}
+
+.pattern-select {
+	width: 200px;
+	padding: 8px;
+	font-size: 16px;
+	border-radius: 5px;
+	background: rgba(255,255,255,0.9);
+	color: #333;
+	border: 1px solid #ccc;
+}
+
+/* 主题颜色选择框居中 */
+#themeColor {
+	display: block;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+/* 模式选择行 */
+.mode-select-row {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin-top: 10px;
+}
+
+/* 暂停层 */
+#pauseOverlay {
+	background: transparent;
+	z-index: 20;
+	display: none;
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	align-items: center;
+	justify-content: center;
+	pointer-events: none;
+}
+#pauseOverlay[style*="display: block"],
+#pauseOverlay[style*="display:block"] {
+	display: flex !important;
+}
+
+.pause-content {
+	text-align: center;
+	padding: 30px;
+	background: rgba(125, 181, 216, 0.8);
+	border-radius: 10px;
+	pointer-events: auto;
+}
+
+.pause-buttons {
+	display: flex;
+	flex-direction: column;
+	gap: 15px;
+	align-items: center;
+}
+
+/* 历史记录层 */
+#historyLayer {
+	background: rgba(0,0,0,0.85);
+	z-index: 15;
+	overflow-y: auto;
+	padding: 20px;
+}
+
+.history-content {
+	max-width: 600px;
+	margin: 40px auto;
+	text-align: center;
+}
+
+.history-list {
+	margin: 20px 0;
+	text-align: left;
+}
+
+.history-item {
+	background: rgba(255,255,255,0.1);
+	border: 1px solid rgba(255,255,255,0.2);
+	border-radius: 8px;
+	padding: 12px 16px;
+	margin-bottom: 10px;
+}
+
+.history-category {
+	color: #4fc3f7;
+	font-size: 1.0em;
+	font-weight: bold;
+	margin-bottom: 5px;
+}
+
+.history-detail {
+	color: #ddd;
+	font-size: 0.9em;
+	line-height: 1.5;
+}
+
+/* 规则介绍层 */
+#rulesLayer {
+	background: rgba(0,0,0,0.85);
+	z-index: 15;
+	overflow-y: auto;
+	padding: 20px;
+}
+
+.rules-content {
+	max-width: 650px;
+	margin: 40px auto;
+	text-align: center;
+}
+
+.rules-text {
+	color: #ddd;
+	text-align: left;
+	font-size: 0.9em;
+	line-height: 1.7;
+	margin: 20px 0;
+	padding: 15px;
+	background: rgba(255,255,255,0.05);
+	border-radius: 8px;
+}
+
+.rules-text h3 {
+	color: #ff9800;
+	margin-top: 20px;
+	margin-bottom: 10px;
+	font-size: 1.2em;
+}
+
+.rules-text ul {
+	padding-left: 20px;
+}
+
+.rules-text li {
+	margin-bottom: 5px;
+}
+
+.rules-text code {
+	background: rgba(255,255,255,0.15);
+	padding: 2px 6px;
+	border-radius: 3px;
+	font-family: 'Courier New', monospace;
+	font-size: 0.95em;
+	color: #aed581;
+}
+
+/* 宽度滑块 */
+.slider {
+	width: 200px;
+	height: 15px;
+	border-radius: 5px;
+	background: #ddd;
+	outline: none;
+	-webkit-appearance: none;
+	display: block;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.slider::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 25px;
+	height: 25px;
+	border-radius: 50%;
+	background: #4CAF50;
+	cursor: pointer;
+}
+
+.slider::-moz-range-thumb {
+	width: 25px;
+	height: 25px;
+	border-radius: 50%;
+	background: #4CAF50;
+	cursor: pointer;
+}
+
+/* 响应式调整 */
+/* CPS 显示 */
+.cps-container {
+	display: none;
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	z-index: 10;
+	text-align: right;
+	pointer-events: none;
+	font-family: 'Courier New', Courier, monospace;
+	font-size: 1.8em;
+	color: #ffeb3b;
+}
+.cps-container .cps-number {
+	font-weight: bold;
+	color: #ffeb3b;
+}
+.cps-container .cps-hits {
+	font-size: 1.6rem;
+	font-weight: bold;
+	color: #ffffff;
+}
+.cps-bar-bg {
+	width: 160px;
+	height: 8px;
+	background: rgba(255,255,255,0.25);
+	border-radius: 4px;
+	margin-left: auto;
+	margin-bottom: 4px;
+	overflow: hidden;
+}
+.cps-bar-inner {
+	height: 100%;
+	background: #4fc3f7;
+	border-radius: 4px;
+	transition: width 0.2s ease;
+}
+/* 正常模式（浅色背景）下的CPS颜色 */
+#GameLayerBG:not([style*="background-color: #303030"]) ~ #cpsDisplay .cps-number,
+#GameLayerBG:not([style*="background-color: #303030"]) ~ #cpsDisplay .cps-hits {
+	color: #222 !important;
+}
+#GameLayerBG:not([style*="background-color: #303030"]) ~ #cpsDisplay .cps-bar-bg {
+	background: rgba(0,0,0,0.15);
+}
+
+@media (max-width: 640px) {
+	.pattern-select {
+		width: 150px;
+	}
+}
+
+/* 横屏/矮窗口：结算画面按窗口比例优化排版，避免按钮和信息超出屏幕 */
+@media (max-height: 500px) {
+	#GameScoreLayer {
+		padding-top: 0.5em;
+		font-size: 1.2em;
+		overflow-y: auto;
+	}
+	#GameScoreLayer > div {
+		margin-top: 10px !important;
+		padding: 2% 3% !important;
+	}
+	#GameScoreLayer .btn {
+		font-size: 0.85em !important;
+		padding: 4px 12px !important;
+	}
 }
